@@ -73,9 +73,10 @@ public class AiLoveAgent {
     }
 
     public String doChatWithRag(String message, String conversationId) {
-        return chatClient.prompt().user(message)
+        String response = chatClient.prompt().user(message)
             .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, conversationId)).advisors(this.ragAdvisor)
             .call().content();
+        return response != null && !response.isBlank() ? response : "找不到相关文档，无法回答问题，你可以联系管理员。";
     }
 
 }

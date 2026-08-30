@@ -10,7 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.util.Assert;
 
 @SpringBootTest
-class AiInvestmentAdviserApplicationTests {
+class AiAgentEykiApplicationTests {
 
     @Resource
     private AiLoveAgent aiLoveAgent;
