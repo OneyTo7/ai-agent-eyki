@@ -1,0 +1,18 @@
+[ {
+  "type" : "USER",
+  "text" : "你好,婚后关系冷淡怎么处理？\nRead the question again: 你好,婚后关系冷淡怎么处理？",
+  "metadata" : { },
+  "toolCalls" : [ ],
+  "responses" : [ ]
+}, {
+  "type" : "ASSISTANT",
+  "text" : "你好。婚后关系冷淡，核心在于亲密感和情感联结的流失。可以参照以下思路：\n\n1. 定期安排二人世界，比如每周一次看电影或共进晚餐。\n2. 保持身体亲密接触，日常拥抱、亲吻。\n3. 分享日常喜怒哀乐，深入交流内心想法，一起回忆美好过往，并为对方制造小惊喜。\n\n如果想更系统地学习，可以考虑课程《婚后亲密关系维护秘籍》，其中提供了多种维护亲密关系的方法与技巧。",
+  "metadata" : {
+    "finishReason" : "STOP",
+    "index" : 0,
+    "id" : "9b54cc5d-d654-409a-9946-4c435961542c",
+    "role" : "ASSISTANT"
+  },
+  "toolCalls" : [ ],
+  "responses" : [ ]
+} ]

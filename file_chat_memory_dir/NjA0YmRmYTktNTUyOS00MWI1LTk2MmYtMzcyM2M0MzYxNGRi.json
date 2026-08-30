@@ -1,0 +1,18 @@
+[ {
+  "type" : "USER",
+  "text" : "你好,婚后关系冷淡怎么处理？中文回答我\nRead the question again: 你好,婚后关系冷淡怎么处理？中文回答我",
+  "metadata" : { },
+  "toolCalls" : [ ],
+  "responses" : [ ]
+}, {
+  "type" : "ASSISTANT",
+  "text" : "你好，关于“婚后关系冷淡”的处理方法，现有信息中没有直接涉及这一具体问题。建议你更清晰地描述你们的关系状态和困扰点，我才能帮你进一步分析。",
+  "metadata" : {
+    "finishReason" : "STOP",
+    "index" : 0,
+    "role" : "ASSISTANT",
+    "id" : "0a74da69-c782-43d2-a70e-817d216becab"
+  },
+  "toolCalls" : [ ],
+  "responses" : [ ]
+} ]
