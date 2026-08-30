@@ -27,9 +27,11 @@ public class PgVectorStoreRagConfig {
     @Bean
     QueryAugmenter queryAugmenter() {
         PromptTemplate emptyContextPromptTemplate = new PromptTemplate("""
+            用户的问题是: {query}
+
             如果检索到的文档中没有相关信息，你必须直接回答"找不到相关文档，无法回答问题，你可以联系管理员。"，不要自己编造答案。
             """);
-        return ContextualQueryAugmenter.builder().allowEmptyContext(false)
+        return ContextualQueryAugmenter.builder().allowEmptyContext(true)
             .emptyContextPromptTemplate(emptyContextPromptTemplate).build();
     }
 

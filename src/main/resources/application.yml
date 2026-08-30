@@ -1,6 +1,6 @@
 spring:
   application:
-    name: ai-investment-adviser
+    name: ai_agent_eyki
 
   ai:
     deepseek:
@@ -25,9 +25,9 @@ spring:
         dimensions: 512
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/ai_investment_adviser
+    url: jdbc:postgresql://localhost:5432/ai_agent_eyki
     username: oliver
     password:
 logging:
   level:
-    root: debug
+    root: info
