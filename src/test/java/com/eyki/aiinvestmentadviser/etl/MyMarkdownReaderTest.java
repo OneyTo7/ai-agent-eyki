@@ -3,6 +3,7 @@ package com.eyki.aiinvestmentadviser.etl;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.eyki.aiinvestmentadviser.rag.etl.MyMarkdownReader;
 import jakarta.annotation.Resource;
 import java.util.List;
 import org.junit.jupiter.api.Test;

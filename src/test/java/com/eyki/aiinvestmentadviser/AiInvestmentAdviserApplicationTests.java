@@ -44,8 +44,11 @@ class AiInvestmentAdviserApplicationTests {
     @Test
     void doChatWithRag() {
         //        String conversationId = UUID.randomUUID().toString();
-        String conversationId = "b7a5b367-0eae-42e6-ad7d-12577f8c96a5";
-        String response = aiLoveAgent.doChatWithRag("你刚刚说了哪些内容？", conversationId);
+        //        String response = aiLoveAgent.doChatWithRag("谁是狗？", conversationId);
+        //        System.out.println(response);
+
+        String conversationId = UUID.randomUUID().toString();
+        String response = aiLoveAgent.doChatWithRag("婚后我该怎么做增加关系亲密度？", conversationId);
         System.out.println(response);
     }
 }

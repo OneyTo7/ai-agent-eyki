@@ -28,3 +28,6 @@ spring:
     url: jdbc:postgresql://localhost:5432/ai_investment_adviser
     username: oliver
     password:
+logging:
+  level:
+    root: debug

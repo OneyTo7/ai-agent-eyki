@@ -14,7 +14,7 @@
 //import org.springframework.context.annotation.Primary;
 //import org.springframework.context.annotation.Profile;
 //
-///**
+/// **
 // * 本地文件版向量库配置（SimpleVectorStore + JSON 文件持久化）。
 // *
 // * <p>默认激活（无 profile 时生效），通过 {@code --spring.profiles.active=pgvector} 切换到 PG 版。

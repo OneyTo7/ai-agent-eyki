@@ -1,4 +1,4 @@
-package com.eyki.aiinvestmentadviser.etl;
+package com.eyki.aiinvestmentadviser.rag.etl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,10 +26,13 @@ public class MyMarkdownReader {
     public List<Document> loadMarkdown() {
         List<Document> documents = new ArrayList<>();
         for (Resource resource : this.resources) {
+            String filename = resource.getFilename();
+            String status = filename.substring(filename.length() - 6, filename.length() - 4);
             MarkdownDocumentReaderConfig config =
                 MarkdownDocumentReaderConfig.builder().withHorizontalRuleCreateDocument(true)
                     .withIncludeCodeBlock(false).withIncludeBlockquote(false)
-                    .withAdditionalMetadata("filename", resource.getFilename()).build();
+                    .withAdditionalMetadata("filename", resource.getFilename()).withAdditionalMetadata("status", status)
+                    .build();
             documents.addAll(new MarkdownDocumentReader(resource, config).get());
         }
         return documents;
