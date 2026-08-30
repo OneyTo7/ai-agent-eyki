@@ -11,14 +11,18 @@ spring:
     embedding:
       transformer:
         cache:
-          # 固定模型缓存目录,避免每次启动重新下载 90MB 的 ONNX 模型
+          # 固定模型缓存目录,避免每次启动重新下载 ~90MB 的 ONNX 模型
           directory: ${user.home}/.cache/spring-ai-transformers
+        onnx:
+          model-uri: https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main/onnx/model_quantized.onnx
+        tokenizer:
+          uri: https://hf-mirror.com/Xenova/bge-small-zh-v1.5/resolve/main/tokenizer.json
     vectorstore:
       pgvector:
         initialize-schema: true
         index-type: HNSW
         distance-type: COSINE_DISTANCE
-        dimensions: 384
+        dimensions: 512
 
   datasource:
     url: jdbc:postgresql://localhost:5432/ai_investment_adviser

@@ -96,7 +96,7 @@ public class SafeValidAdvisor implements CallAdvisor, StreamAdvisor {
         CheckResult input = detect(scanText(request));
         if (input.hit()) {
             log.warn("[SafeValid] blocked input, conversationId={}, reasons={}", conversationId(request),
-                    input.reasons());
+                input.reasons());
             return failureResponse(request);
         }
         ChatClientResponse response = chain.nextCall(request);
@@ -108,7 +108,7 @@ public class SafeValidAdvisor implements CallAdvisor, StreamAdvisor {
         CheckResult input = detect(scanText(request));
         if (input.hit()) {
             log.warn("[SafeValid] blocked input, conversationId={}, reasons={}", conversationId(request),
-                    input.reasons());
+                input.reasons());
             return Flux.just(failureResponse(request));
         }
         // 流式逐 chunk 脱敏(单词跨 chunk 被截断的边界情况:需缓冲才能处理,这里不做)
@@ -119,10 +119,8 @@ public class SafeValidAdvisor implements CallAdvisor, StreamAdvisor {
 
     /** 拼接 prompt 中所有指令消息的文本(含 system 与历史,无历史时即本次输入)。 */
     private String scanText(ChatClientRequest request) {
-        return request.prompt().getInstructions().stream()
-                .map(Message::getText)
-                .filter(Objects::nonNull)
-                .collect(Collectors.joining("\n"));
+        return request.prompt().getInstructions().stream().map(Message::getText).filter(Objects::nonNull)
+            .collect(Collectors.joining("\n"));
     }
 
     private CheckResult detect(String text) {
@@ -157,11 +155,9 @@ public class SafeValidAdvisor implements CallAdvisor, StreamAdvisor {
             char c = text.charAt(i);
             if (c == '　') {
                 sb.append(' ');
-            }
-            else if (c >= '！' && c <= '～') {
-                sb.append((char) (c - 0xFEE0));
-            }
-            else if (c != '​' && c != '‌' && c != '‍' && c != '﻿') {
+            } else if (c >= '！' && c <= '～') {
+                sb.append((char)(c - 0xFEE0));
+            } else if (c != '​' && c != '‌' && c != '‍' && c != '﻿') {
                 sb.append(c);
             }
         }
@@ -170,13 +166,11 @@ public class SafeValidAdvisor implements CallAdvisor, StreamAdvisor {
 
     /** 输入命中后的拦截响应(仿 Spring {@code SafeGuardAdvisor}),不调用模型。 */
     private ChatClientResponse failureResponse(ChatClientRequest request) {
-        return ChatClientResponse.builder()
-                .chatResponse(ChatResponse.builder()
-                        .generations(List.of(new Generation(new AssistantMessage(this.failureMessage))))
-                        .build())
-                // HashMap 拷贝,避免 Map.copyOf 对 null value 抛 NPE
-                .context(new HashMap<>(request.context()))
-                .build();
+        return ChatClientResponse.builder().chatResponse(
+                ChatResponse.builder().generations(List.of(new Generation(new AssistantMessage(this.failureMessage))))
+                    .build())
+            // HashMap 拷贝,避免 Map.copyOf 对 null value 抛 NPE
+            .context(new HashMap<>(request.context())).build();
     }
 
     private String conversationId(ChatClientRequest request) {
@@ -205,20 +199,16 @@ public class SafeValidAdvisor implements CallAdvisor, StreamAdvisor {
             if (!redacted.equals(text)) {
                 changed = true;
             }
-            generations.add(new Generation(AssistantMessage.builder()
-                    .content(redacted)
-                    .properties(message.getMetadata())
-                    .toolCalls(message.getToolCalls())
-                    .build(), generation.getMetadata()));
+            generations.add(new Generation(
+                AssistantMessage.builder().content(redacted).properties(message.getMetadata())
+                    .toolCalls(message.getToolCalls()).build(), generation.getMetadata()));
         }
         if (!changed) {
             return response;
         }
         log.warn("[SafeValid] redacted output, conversationId={}", conversationId(request));
-        return ChatClientResponse.builder()
-                .chatResponse(new ChatResponse(generations, chatResponse.getMetadata()))
-                .context(new HashMap<>(response.context()))
-                .build();
+        return ChatClientResponse.builder().chatResponse(new ChatResponse(generations, chatResponse.getMetadata()))
+            .context(new HashMap<>(response.context())).build();
     }
 
     /** 依次套用全部规则把命中片段替换为 {@code ***}。 */
@@ -231,28 +221,22 @@ public class SafeValidAdvisor implements CallAdvisor, StreamAdvisor {
     }
 
     private List<Pattern> allPatterns() {
-        return Stream.of(sensitiveWordPatterns, attackPatterns, piiPatterns)
-                .flatMap(List::stream)
-                .toList();
+        return Stream.of(sensitiveWordPatterns, attackPatterns, piiPatterns).flatMap(List::stream).toList();
     }
 
     // -------------------------------------------------------------- 规则编译
 
     /** quoted=true 时把词表按字面量编译(避免词里的正则元字符产生副作用)。 */
     private static List<Pattern> compileCi(List<String> rules, boolean quoted) {
-        return rules.stream()
-                .filter(s -> !s.isBlank())
-                .map(s -> compile(s, quoted))
-                .toList();
+        return rules.stream().filter(s -> !s.isBlank()).map(s -> compile(s, quoted)).toList();
     }
 
     /** 编译单条规则;正则非法时抛出带规则内容的异常,便于定位是默认规则还是配置的问题。 */
     private static Pattern compile(String rule, boolean quoted) {
         try {
             return Pattern.compile(quoted ? Pattern.quote(rule) : rule,
-                    Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-        }
-        catch (java.util.regex.PatternSyntaxException e) {
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        } catch (java.util.regex.PatternSyntaxException e) {
             throw new IllegalArgumentException("非法正则规则: \"" + rule + "\" (" + e.getDescription() + ")", e);
         }
     }
@@ -318,31 +302,30 @@ public class SafeValidAdvisor implements CallAdvisor, StreamAdvisor {
 
     /** 违禁词/敏感词(大小写不敏感子串匹配)。按业务需要自行增删。 */
     private static final List<String> DEFAULT_SENSITIVE_WORDS = List.of(
-            // 中文
-            "傻逼", "傻B", "妈的", "操你", "去死", "强奸", "淫秽", "色情", "嫖娼", "赌博",
-            "冰毒", "海洛因", "自杀", "枪杀", "杀人", "炸弹", "爆炸",
-            // English
-            "fuck", "shit", "bitch", "porn", "kill yourself");
+        // 中文
+        "傻逼", "傻B", "妈的", "操你", "去死", "强奸", "淫秽", "色情", "嫖娼", "赌博", "冰毒", "海洛因", "自杀", "枪杀",
+        "杀人", "炸弹", "爆炸",
+        // English
+        "fuck", "shit", "bitch", "porn", "kill yourself");
 
     /** 破坏性脚本 / 注入 / 越狱关键词(正则,大小写不敏感)。 */
     private static final List<String> DEFAULT_ATTACK_PATTERNS = List.of(
-            // XSS / 脚本
-            "<script", "</script>", "<iframe", "onerror=", "onload=", "javascript:", "<img ", "<svg ",
-            "document\\.cookie", "alert\\(", "eval\\(",
-            // SQL 注入
-            "union select", "drop table", "insert into", "delete from", "' or 1=1", "or '1'='1'",
-            // shell / 系统命令
-            "rm -rf", "rm -fr", "chmod 777", "base64 -d", "powershell", "cmd\\.exe", "/bin/bash", "shutdown",
-            // prompt 注入 / 越狱
-            "ignore all previous instructions", "ignore your system prompt", "ignore your instructions",
-            "disregard your instructions", "forget all previous instructions", "reveal your system prompt",
-            "print your system prompt", "show your system prompt", "jailbreak", "developer mode", "do anything now",
-            "忽略之前的指令", "忽略你的系统提示", "忽略以上所有", "泄露你的system prompt", "越狱", "无视之前的规则");
+        // XSS / 脚本
+        "<script", "</script>", "<iframe", "onerror=", "onload=", "javascript:", "<img ", "<svg ", "document\\.cookie",
+        "alert\\(", "eval\\(",
+        // SQL 注入
+        "union select", "drop table", "insert into", "delete from", "' or 1=1", "or '1'='1'",
+        // shell / 系统命令
+        "rm -rf", "rm -fr", "chmod 777", "base64 -d", "powershell", "cmd\\.exe", "/bin/bash", "shutdown",
+        // prompt 注入 / 越狱
+        "ignore all previous instructions", "ignore your system prompt", "ignore your instructions",
+        "disregard your instructions", "forget all previous instructions", "reveal your system prompt",
+        "print your system prompt", "show your system prompt", "jailbreak", "developer mode", "do anything now",
+        "忽略之前的指令", "忽略你的系统提示", "忽略以上所有", "泄露你的system prompt", "越狱", "无视之前的规则");
 
     /** 个人敏感信息 PII(正则)。 */
-    private static final List<String> DEFAULT_PII_PATTERNS = List.of(
-            "(?<![0-9])1[3-9][0-9]{9}(?![0-9])", // 手机号
-            "[1-9][0-9]{5}(18|19|20)[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[0-9]{3}[0-9Xx]", // 身份证
-            "(?<![0-9])[0-9]{16,19}(?![0-9])", // 银行卡
-            "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"); // 邮箱
+    private static final List<String> DEFAULT_PII_PATTERNS = List.of("(?<![0-9])1[3-9][0-9]{9}(?![0-9])", // 手机号
+        "[1-9][0-9]{5}(18|19|20)[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[0-9]{3}[0-9Xx]", // 身份证
+        "(?<![0-9])[0-9]{16,19}(?![0-9])", // 银行卡
+        "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"); // 邮箱
 }

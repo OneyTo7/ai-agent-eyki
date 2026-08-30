@@ -1,10 +1,10 @@
 package com.eyki.aiinvestmentadviser.app;
 
-import com.eyki.aiinvestmentadviser.dto.TextReportDto;
-import com.eyki.aiinvestmentadviser.memory.PgChatMemoryRepository;
 import com.eyki.aiinvestmentadviser.advisor.MyLogAdvisor;
 import com.eyki.aiinvestmentadviser.advisor.ReReadingAdvisor;
 import com.eyki.aiinvestmentadviser.advisor.SafeValidAdvisor;
+import com.eyki.aiinvestmentadviser.dto.TextReportDto;
+import com.eyki.aiinvestmentadviser.memory.PgChatMemoryRepository;
 import jakarta.annotation.Resource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
@@ -53,8 +53,7 @@ public class AiLoveAgent {
 
     public AiLoveAgent(ChatModel chatModel, PgChatMemoryRepository pgChatMemoryRepository) {
         ChatMemory chatMemory =
-            MessageWindowChatMemory.builder().maxMessages(10).chatMemoryRepository(pgChatMemoryRepository)
-                .build();
+            MessageWindowChatMemory.builder().maxMessages(10).chatMemoryRepository(pgChatMemoryRepository).build();
 
         this.chatClient = ChatClient.builder(chatModel).defaultSystem(systemPrompt)
             .defaultAdvisors(new SafeValidAdvisor(), MessageChatMemoryAdvisor.builder(chatMemory).build(),

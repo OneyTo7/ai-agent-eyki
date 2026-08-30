@@ -3,35 +3,38 @@ package com.eyki.aiinvestmentadviser.store;
 import com.eyki.aiinvestmentadviser.etl.MyMarkdownReader;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
+import java.io.File;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.annotation.Profile;
 
 /**
- * PostgreSQL + pgvector 向量库配置。
+ * 本地文件版向量库配置（SimpleVectorStore + JSON 文件持久化）。
  *
- * <p>数据持久化在 PostgreSQL 中，不再依赖本地 JSON 文件。
+ * <p>默认激活（无 profile 时生效），通过 {@code --spring.profiles.active=pgvector} 切换到 PG 版。
  *
- * <p>首次启动时自动检测是否已有向量数据，没有则从 markdown 文档 embedding 导入。
+ * <p>首次启动读取 markdown 文档 embedding 后写入 {@code target/love-vector-store.json}，
+ * 后续启动直接加载文件，跳过重新 embedding。
  */
 @Configuration
-public class PgVectorStoreConfig {
+@Profile("!pgvector")
+public class LocalVectorStoreRagConfig {
+
+    private static final String VECTOR_STORE_FILE = "target/love-vector-store.json";
 
     @Resource
     private EmbeddingModel embeddingModel;
 
     @Bean
     @Primary
-    public VectorStore loveVectorStore(JdbcTemplate jdbcTemplate) {
-        return PgVectorStore.builder(jdbcTemplate, embeddingModel).vectorTableName("love_docs").schemaName("public")
-            .initializeSchema(true).build();
+    public SimpleVectorStore loveVectorStore() {
+        return SimpleVectorStore.builder(embeddingModel).build();
     }
 
     @Bean
@@ -47,12 +50,16 @@ public class PgVectorStoreConfig {
         private MyMarkdownReader myMarkdownReader;
 
         @Resource
-        private PgVectorStore pgVectorStore;
+        private SimpleVectorStore simpleVectorStore;
 
         @PostConstruct
         void init() {
-            if (pgVectorStore.similaritySearch("init_test").isEmpty()) {
-                pgVectorStore.add(myMarkdownReader.loadMarkdown());
+            File storeFile = new File(VECTOR_STORE_FILE);
+            if (storeFile.exists()) {
+                simpleVectorStore.load(storeFile);
+            } else {
+                simpleVectorStore.add(myMarkdownReader.loadMarkdown());
+                simpleVectorStore.save(storeFile);
             }
         }
     }

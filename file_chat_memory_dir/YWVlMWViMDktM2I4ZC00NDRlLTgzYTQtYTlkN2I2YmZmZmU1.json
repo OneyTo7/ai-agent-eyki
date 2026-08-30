@@ -1,18 +1,21 @@
-[ {
-  "type" : "USER",
-  "text" : "你好,婚后关系冷淡怎么处理？中文回答我\nRead the question again: 你好,婚后关系冷淡怎么处理？中文回答我",
-  "metadata" : { },
-  "toolCalls" : [ ],
-  "responses" : [ ]
-}, {
-  "type" : "ASSISTANT",
-  "text" : "你好，关于“婚后关系冷淡”的处理方法，我目前的知识库中暂时没有对应的具体建议。如果你能提供更多关于你们关系阶段的细节，或者询问其他相关问题，我很乐意进一步分析。",
-  "metadata" : {
-    "finishReason" : "STOP",
-    "index" : 0,
-    "id" : "ae8bbc6c-d4ec-4fe8-95d5-32626f6776fc",
-    "role" : "ASSISTANT"
+[
+  {
+    "type": "USER",
+    "text": "你好,婚后关系冷淡怎么处理？中文回答我\nRead the question again: 你好,婚后关系冷淡怎么处理？中文回答我",
+    "metadata": {},
+    "toolCalls": [],
+    "responses": []
   },
-  "toolCalls" : [ ],
-  "responses" : [ ]
-} ]
+  {
+    "type": "ASSISTANT",
+    "text": "你好，关于“婚后关系冷淡”的处理方法，我目前的知识库中暂时没有对应的具体建议。如果你能提供更多关于你们关系阶段的细节，或者询问其他相关问题，我很乐意进一步分析。",
+    "metadata": {
+      "finishReason": "STOP",
+      "index": 0,
+      "id": "ae8bbc6c-d4ec-4fe8-95d5-32626f6776fc",
+      "role": "ASSISTANT"
+    },
+    "toolCalls": [],
+    "responses": []
+  }
+]

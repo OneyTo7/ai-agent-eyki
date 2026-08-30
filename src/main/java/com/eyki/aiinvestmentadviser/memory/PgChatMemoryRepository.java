@@ -5,9 +5,6 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import tools.jackson.core.JacksonException;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
 import org.springframework.ai.chat.memory.ChatMemoryRepository;
 import org.springframework.ai.chat.messages.AbstractMessage;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -19,13 +16,16 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.Assert;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * PostgreSQL 对话记忆持久化。
  *
  * <p>每个会话对应 {@code chat_memory} 表中的一行，messages 以 JSONB 数组存储。
- * 写入采用 UPSERT 语义（{@code INSERT ... ON CONFLICT DO UPDATE}），适用
- * Spring AI {@link ChatMemoryRepository#saveAll(String, List)} 的整体替换约定。
+ * 写入采用 UPSERT 语义（{@code INSERT ... ON CONFLICT DO UPDATE}），适用 Spring AI
+ * {@link ChatMemoryRepository#saveAll(String, List)} 的整体替换约定。
  *
  * <p>表结构：
  * <pre>{@code
@@ -63,9 +63,8 @@ public class PgChatMemoryRepository implements ChatMemoryRepository {
 
     @Override
     public List<String> findConversationIds() {
-        return jdbcTemplate.queryForList(
-                "SELECT conversation_id FROM " + TABLE_NAME + " ORDER BY updated_at DESC",
-                String.class);
+        return jdbcTemplate.queryForList("SELECT conversation_id FROM " + TABLE_NAME + " ORDER BY updated_at DESC",
+            String.class);
     }
 
     @Override
@@ -73,10 +72,8 @@ public class PgChatMemoryRepository implements ChatMemoryRepository {
         if (conversationId == null || conversationId.isBlank()) {
             return List.of();
         }
-        String json = jdbcTemplate.query(
-                "SELECT messages::text FROM " + TABLE_NAME + " WHERE conversation_id = ?",
-                rs -> rs.next() ? rs.getString(1) : null,
-                conversationId);
+        String json = jdbcTemplate.query("SELECT messages::text FROM " + TABLE_NAME + " WHERE conversation_id = ?",
+            rs -> rs.next() ? rs.getString(1) : null, conversationId);
         if (json == null) {
             return List.of();
         }
@@ -84,8 +81,7 @@ public class PgChatMemoryRepository implements ChatMemoryRepository {
             List<MessageDto> dtos = objectMapper.readValue(json, new TypeReference<>() {
             });
             return dtos.stream().map(PgChatMemoryRepository::fromDto).toList();
-        }
-        catch (JacksonException e) {
+        } catch (JacksonException e) {
             throw new StorageException("Failed to read conversation: " + conversationId, e);
         }
     }
@@ -101,11 +97,10 @@ public class PgChatMemoryRepository implements ChatMemoryRepository {
             String json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(dtos);
             Timestamp now = Timestamp.from(Instant.now());
             jdbcTemplate.update(
-                    "INSERT INTO " + TABLE_NAME + " (conversation_id, messages, updated_at) VALUES (?, ?::jsonb, ?) "
-                            + "ON CONFLICT (conversation_id) DO UPDATE SET messages = ?::jsonb, updated_at = ?",
-                    conversationId, json, now, json, now);
-        }
-        catch (JacksonException e) {
+                "INSERT INTO " + TABLE_NAME + " (conversation_id, messages, updated_at) VALUES (?, ?::jsonb, ?) "
+                    + "ON CONFLICT (conversation_id) DO UPDATE SET messages = ?::jsonb, updated_at = ?", conversationId,
+                json, now, json, now);
+        } catch (JacksonException e) {
             throw new StorageException("Failed to serialize messages for conversation: " + conversationId, e);
         }
     }
@@ -121,15 +116,11 @@ public class PgChatMemoryRepository implements ChatMemoryRepository {
     // --------------------------------------------------------- Message DTO
 
     /**
-     * 与 {@link FileChatMemoryRepository.MessageDto} 相同的序列化结构。
-     * type 作多态判别符，按类型保存各自扩展字段。
+     * 与 {@link FileChatMemoryRepository.MessageDto} 相同的序列化结构。 type 作多态判别符，按类型保存各自扩展字段。
      */
-    private record MessageDto(
-            MessageType type,
-            String text,
-            Map<String, Object> metadata,
-            List<AssistantMessage.ToolCall> toolCalls,
-            List<ToolResponseMessage.ToolResponse> responses) {
+    private record MessageDto(MessageType type, String text, Map<String, Object> metadata,
+                              List<AssistantMessage.ToolCall> toolCalls,
+                              List<ToolResponseMessage.ToolResponse> responses) {
     }
 
     private static MessageDto toDto(Message message) {
@@ -155,16 +146,10 @@ public class PgChatMemoryRepository implements ChatMemoryRepository {
     private static Message fromDto(MessageDto dto) {
         return switch (dto.type) {
             case USER -> UserMessage.builder().text(dto.text).metadata(dto.metadata).build();
-            case ASSISTANT -> AssistantMessage.builder()
-                    .content(dto.text)
-                    .properties(dto.metadata)
-                    .toolCalls(dto.toolCalls)
-                    .build();
+            case ASSISTANT ->
+                AssistantMessage.builder().content(dto.text).properties(dto.metadata).toolCalls(dto.toolCalls).build();
             case SYSTEM -> SystemMessage.builder().text(dto.text).metadata(dto.metadata).build();
-            case TOOL -> ToolResponseMessage.builder()
-                    .responses(dto.responses)
-                    .metadata(dto.metadata)
-                    .build();
+            case TOOL -> ToolResponseMessage.builder().responses(dto.responses).metadata(dto.metadata).build();
         };
     }
 

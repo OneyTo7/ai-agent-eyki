@@ -11,8 +11,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 /**
- * 读取 {@code resources/document} 下所有 Markdown 恋爱知识文档。
- * {@code @Value("classpath:document/*.md")} 注入 Resource 数组(会展开通配符),
+ * 读取 {@code resources/document} 下所有 Markdown 恋爱知识文档。 {@code @Value("classpath:document/*.md")} 注入 Resource 数组(会展开通配符),
  * 每个文件单独构建 reader,并把文件名写入该文件所有 Document 的 {@code filename} 元数据。
  */
 @Component
@@ -24,15 +23,13 @@ public class MyMarkdownReader {
         this.resources = resources;
     }
 
-   public List<Document> loadMarkdown() {
+    public List<Document> loadMarkdown() {
         List<Document> documents = new ArrayList<>();
         for (Resource resource : this.resources) {
-            MarkdownDocumentReaderConfig config = MarkdownDocumentReaderConfig.builder()
-                .withHorizontalRuleCreateDocument(true)
-                .withIncludeCodeBlock(false)
-                .withIncludeBlockquote(false)
-                .withAdditionalMetadata("filename", resource.getFilename())
-                .build();
+            MarkdownDocumentReaderConfig config =
+                MarkdownDocumentReaderConfig.builder().withHorizontalRuleCreateDocument(true)
+                    .withIncludeCodeBlock(false).withIncludeBlockquote(false)
+                    .withAdditionalMetadata("filename", resource.getFilename()).build();
             documents.addAll(new MarkdownDocumentReader(resource, config).get());
         }
         return documents;

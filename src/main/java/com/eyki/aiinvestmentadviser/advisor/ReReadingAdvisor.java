@@ -17,9 +17,8 @@ import reactor.core.publisher.Flux;
 public class ReReadingAdvisor implements CallAdvisor, StreamAdvisor {
 
     /**
-     * 位于 SafeValidAdvisor({@link Ordered#HIGHEST_PRECEDENCE})之后、记忆 advisor
-     * (HIGHEST_PRECEDENCE + 200)之前:先于记忆历史注入改写本次输入,保证 Re2 只作用于用户问题,
-     * 且改写后的消息结构能被记忆 advisor 正确保留。
+     * 位于 SafeValidAdvisor({@link Ordered#HIGHEST_PRECEDENCE})之后、记忆 advisor (HIGHEST_PRECEDENCE +
+     * 200)之前:先于记忆历史注入改写本次输入,保证 Re2 只作用于用户问题, 且改写后的消息结构能被记忆 advisor 正确保留。
      */
     public static final int ORDER = Ordered.HIGHEST_PRECEDENCE + 100;
 
@@ -44,8 +43,7 @@ public class ReReadingAdvisor implements CallAdvisor, StreamAdvisor {
     }
 
     /**
-     * 应用 Re2 模式:把最后一条用户消息改写为「原文 + Read the question again: 原文」。
-     * 用 {@link Prompt#augmentUserMessage(String)} 只替换用户消息文本,
+     * 应用 Re2 模式:把最后一条用户消息改写为「原文 + Read the question again: 原文」。 用 {@link Prompt#augmentUserMessage(String)} 只替换用户消息文本,
      * 保留 system 消息、消息角色与聊天参数;无用户消息时原样放行。
      */
     private ChatClientRequest before(ChatClientRequest request) {
